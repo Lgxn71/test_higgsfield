@@ -1,0 +1,236 @@
+{
+  "scenarios": [
+    {
+      "id": "basic-facts",
+      "description": "Simple biographical facts: employer, city, pet",
+      "user_id": "eval-user-1",
+      "turns": [
+        {
+          "session_id": "eval-s1",
+          "messages": [
+            { "role": "user", "content": "Hey! I just started working at Notion last week. Really enjoying it so far." },
+            { "role": "assistant", "content": "Congratulations on the new role at Notion! What will you be working on?" },
+            { "role": "user", "content": "I'm a PM on the AI team. We moved to San Francisco for the job — used to live in Portland." }
+          ],
+          "timestamp": "2025-01-15T10:00:00Z"
+        },
+        {
+          "session_id": "eval-s1",
+          "messages": [
+            { "role": "user", "content": "Gotta go walk Biscuit before it gets dark. She hates the rain." },
+            { "role": "assistant", "content": "Enjoy the walk! Is Biscuit a dog?" },
+            { "role": "user", "content": "Yeah, she's a golden retriever. Three years old." }
+          ],
+          "timestamp": "2025-01-15T10:30:00Z"
+        }
+      ],
+      "queries": [
+        {
+          "query": "Where does the user work?",
+          "expected_fragments": ["Notion"],
+          "expected_absent": ["Portland"],
+          "difficulty": "easy"
+        },
+        {
+          "query": "What city does the user live in?",
+          "expected_fragments": ["San Francisco"],
+          "difficulty": "easy"
+        },
+        {
+          "query": "What pet does the user have?",
+          "expected_fragments": ["Biscuit", "dog"],
+          "difficulty": "easy"
+        },
+        {
+          "query": "What breed is the user's dog?",
+          "expected_fragments": ["golden retriever"],
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "contradiction-update",
+      "description": "User corrects a prior fact (employer change). The old value should not appear.",
+      "user_id": "eval-user-2",
+      "turns": [
+        {
+          "session_id": "eval-s2",
+          "messages": [
+            { "role": "user", "content": "I work at Stripe on the payments team." },
+            { "role": "assistant", "content": "Nice! Stripe is doing interesting things in payments." }
+          ],
+          "timestamp": "2025-02-01T09:00:00Z"
+        },
+        {
+          "session_id": "eval-s2b",
+          "messages": [
+            { "role": "user", "content": "Actually, I left Stripe last month. I just joined Notion as a PM." },
+            { "role": "assistant", "content": "Congrats on the move to Notion!" }
+          ],
+          "timestamp": "2025-03-01T09:00:00Z"
+        }
+      ],
+      "queries": [
+        {
+          "query": "Where does the user currently work?",
+          "expected_fragments": ["Notion"],
+          "expected_absent": [],
+          "difficulty": "medium",
+          "note": "Stripe should be superseded; it may appear as a past fact but the current employer must be Notion."
+        }
+      ]
+    },
+    {
+      "id": "multi-hop",
+      "description": "Query requires bridging two memories: pet name -> owner -> city",
+      "user_id": "eval-user-3",
+      "turns": [
+        {
+          "session_id": "eval-s3",
+          "messages": [
+            { "role": "user", "content": "My dog is called Biscuit. We go to the park every morning." },
+            { "role": "assistant", "content": "That sounds lovely! Where do you usually walk?" },
+            { "role": "user", "content": "There's a great dog park near my apartment in Austin." }
+          ],
+          "timestamp": "2025-01-20T08:00:00Z"
+        }
+      ],
+      "queries": [
+        {
+          "query": "What city does the person with the dog named Biscuit live in?",
+          "expected_fragments": ["Austin"],
+          "difficulty": "hard"
+        }
+      ]
+    },
+    {
+      "id": "preferences",
+      "description": "Dietary and communication preferences",
+      "user_id": "eval-user-4",
+      "turns": [
+        {
+          "session_id": "eval-s4",
+          "messages": [
+            { "role": "user", "content": "I'm vegetarian, and I'm allergic to peanuts. Please always keep that in mind when suggesting restaurants." },
+            { "role": "assistant", "content": "Noted! I'll make sure to suggest vegetarian options without peanuts." }
+          ],
+          "timestamp": "2025-01-10T12:00:00Z"
+        },
+        {
+          "session_id": "eval-s4",
+          "messages": [
+            { "role": "user", "content": "I prefer concise answers. Don't give me long explanations unless I ask for detail." },
+            { "role": "assistant", "content": "Got it — I'll keep things brief." }
+          ],
+          "timestamp": "2025-01-10T12:15:00Z"
+        }
+      ],
+      "queries": [
+        {
+          "query": "Does the user have any dietary restrictions?",
+          "expected_fragments": ["vegetarian"],
+          "difficulty": "easy"
+        },
+        {
+          "query": "What allergies does the user have?",
+          "expected_fragments": ["peanut"],
+          "difficulty": "easy"
+        }
+      ]
+    },
+    {
+      "id": "temporal-past",
+      "description": "Distinguishing current vs past facts",
+      "user_id": "eval-user-5",
+      "turns": [
+        {
+          "session_id": "eval-s5",
+          "messages": [
+            { "role": "user", "content": "I used to live in Tokyo but moved to London last year." },
+            { "role": "assistant", "content": "How are you finding London compared to Tokyo?" },
+            { "role": "user", "content": "The weather is worse but the food scene is surprisingly great." }
+          ],
+          "timestamp": "2025-02-15T14:00:00Z"
+        }
+      ],
+      "queries": [
+        {
+          "query": "Where does the user currently live?",
+          "expected_fragments": ["London"],
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "cross-session",
+      "description": "Facts from session 1 accessible in session 2 recall",
+      "user_id": "eval-user-6",
+      "turns": [
+        {
+          "session_id": "eval-s6a",
+          "messages": [
+            { "role": "user", "content": "I work at Google on the Search team." },
+            { "role": "assistant", "content": "Interesting! What aspects of Search do you focus on?" },
+            { "role": "user", "content": "Mostly ranking algorithms. I've been there for about 3 years." }
+          ],
+          "timestamp": "2025-01-05T09:00:00Z"
+        },
+        {
+          "session_id": "eval-s6b",
+          "messages": [
+            { "role": "user", "content": "Can you remind me about the restaurant I mentioned last time?" },
+            { "role": "assistant", "content": "I don't have a record of a restaurant mention in our conversations." }
+          ],
+          "timestamp": "2025-01-12T09:00:00Z"
+        }
+      ],
+      "queries": [
+        {
+          "query": "What does the user do for work?",
+          "session_id_for_recall": "eval-s6b",
+          "expected_fragments": ["Google"],
+          "difficulty": "easy",
+          "note": "Even though we're in session 6b, user facts from 6a should surface."
+        }
+      ]
+    },
+    {
+      "id": "unicode-recall",
+      "description": "Korean and mixed-language content recalled correctly",
+      "user_id": "eval-user-7",
+      "turns": [
+        {
+          "session_id": "eval-s7",
+          "messages": [
+            { "role": "user", "content": "I work at 네이버 (Naver) in 성남시 as a backend engineer." },
+            { "role": "assistant", "content": "네이버에서 일하시는군요! What tech stack do you use?" },
+            { "role": "user", "content": "Mostly Java and Spring Boot. We're migrating to Kotlin though." }
+          ],
+          "timestamp": "2025-03-01T10:00:00Z"
+        }
+      ],
+      "queries": [
+        {
+          "query": "Where does the user work?",
+          "expected_fragments": ["Naver"],
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "cold-session",
+      "description": "Recall on a brand-new session with no history should return empty, not error",
+      "user_id": "eval-user-8",
+      "turns": [],
+      "queries": [
+        {
+          "query": "What does the user do?",
+          "session_id_for_recall": "eval-cold",
+          "expected_fragments": [],
+          "difficulty": "easy",
+          "note": "Cold session: context should be empty string, not an error."
+        }
+      ]
+    }
+  ]
+}

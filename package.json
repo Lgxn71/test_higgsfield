@@ -1,0 +1,26 @@
+{
+  "name": "memory-service",
+  "version": "0.5.2",
+  "private": true,
+  "type": "module",
+  "description": "Memory service for AI agents: typed extraction, hybrid recall, fact evolution",
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "test": "bun test",
+    "test:fixture": "bun test tests/recall_quality.test.ts",
+    "test:smoke": "bun test tests/smoke.test.ts"
+  },
+  "dependencies": {
+    "hono": "^4.6.14",
+    "openai": "^4.76.0",
+    "sqlite-vec": "^0.1.6",
+    "zod": "^3.23.8",
+    "gpt-tokenizer": "^2.7.0",
+    "nanoid": "^5.0.9"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.2"
+  }
+}

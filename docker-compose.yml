@@ -1,0 +1,29 @@
+services:
+  memory:
+    build: .
+    image: memory-service:latest
+    container_name: memory-service
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MEMORY_AUTH_TOKEN: ${MEMORY_AUTH_TOKEN:-}
+      MEMORY_LLM_MODEL: ${MEMORY_LLM_MODEL:-gpt-4o-mini}
+      MEMORY_EMBED_MODEL: ${MEMORY_EMBED_MODEL:-text-embedding-3-small}
+      MEMORY_DB_PATH: /data/memory.db
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: 8080
+    volumes:
+      - memory-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bun --eval \"fetch('http://localhost:8080/health').then(r => r.ok ? process.exit(0) : process.exit(1)).catch(() => process.exit(1))\""]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+
+volumes:
+  memory-data:
+    name: memory-service-data
